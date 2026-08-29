@@ -1,0 +1,669 @@
+/* ==========================================================================
+   MY PERFECT DAY — style.css (HTML + CSS only, no JavaScript)
+
+   SECTIONS:
+   0. Reset + accessibility helpers
+   1. Design tokens (soft mode + cyber mode color/font variables)
+   2. Mode toggle switch
+   3. Layout / hero
+   4. Vibe chips
+   5. Mood board flip cards
+   6. Todo tabs + checklist
+   7. Journal + mood emoji picker
+   8. Seal button + :target popup
+   9. Accordion + footer
+   10. Responsive + cross-browser notes
+   ========================================================================== */
+
+
+/* ==========================================================================
+   0. RESET + ACCESSIBILITY HELPERS
+   ========================================================================== */
+
+* {
+  box-sizing: border-box; /* padding no longer breaks your widths — do this everywhere */
+}
+
+body {
+  margin: 0;
+}
+
+/* Standard "visually hidden but still real" pattern: screen readers and
+   keyboard tabbing can still reach these inputs, but they're invisible.
+   Every checkbox/radio "hack" on this page uses this one class. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Keyboard users need to SEE focus, even though we hid the input itself.
+   This lights up whatever label follows a keyboard-focused input. */
+.chip-input:focus-visible + .chip,
+.tab-input:focus-visible + .tab-label,
+.mood-input:focus-visible + .mood-emoji,
+.todo-input:focus-visible + label,
+.flip-input:focus-visible ~ .flip-inner,
+.mode-toggle-input:focus-visible ~ .mode-switch .mode-track {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+
+/* ==========================================================================
+   1. DESIGN TOKENS
+   Change these hex codes to make the whole page yours. --bg through --radius
+   are the "soft mode" defaults; the .mode-toggle-input:checked block further
+   down overrides them for "cyber mode".
+   ========================================================================== */
+
+:root {
+  --bg: #fdf3fb;
+  --card: #ffffff;
+  --primary: #ff8fc7;      /* bubblegum pink */
+  --secondary: #b8a6ff;    /* lilac */
+  --accent: #ffe066;       /* butter yellow */
+  --text: #4a3b52;         /* plum */
+  --focus-ring: #b8a6ff;
+  --card-shadow: 0 10px 30px rgba(74, 59, 82, 0.12);
+  --card-border: 2px solid #f3e8f2;
+
+  --font-display: "Fredoka", sans-serif;
+  --font-body: "Quicksand", sans-serif;
+  --font-mono: "Space Mono", monospace;
+
+  --radius-lg: 26px;
+  --radius-md: 16px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  margin: 0;
+}
+
+
+/* ==========================================================================
+   2. MODE TOGGLE SWITCH
+   One hidden checkbox (#modeToggle) re-themes everything inside .app-body.
+   Because CSS can only select LATER siblings with `~`, the checkbox has to
+   live before .app-body in the HTML — that's the whole trick.
+   ========================================================================== */
+
+.app-body {
+  transition: background 0.4s ease;
+}
+
+/* --- CYBER MODE: overriding the same variable names swaps the whole look --- */
+.mode-toggle-input:checked ~ .app-body {
+  --bg: #0d0b1a;
+  --card: #16132a;
+  --primary: #ff2ec4;
+  --secondary: #33fff0;
+  --accent: #c6ff33;
+  --text: #f2eeff;
+  --focus-ring: #33fff0;
+  --card-shadow: 0 0 25px rgba(255, 46, 196, 0.25);
+  --card-border: 1px solid rgba(51, 255, 240, 0.35);
+  --font-display: "Orbitron", sans-serif;
+
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+/* subtle scanline texture, cyber mode only — purely decorative flourish */
+.mode-toggle-input:checked ~ .app-body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(51, 255, 240, 0.04),
+    rgba(51, 255, 240, 0.04) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 0;
+}
+
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  margin-bottom: 18px;
+}
+
+.mode-track {
+  position: relative;
+  width: 46px;
+  height: 24px;
+  background: var(--secondary);
+  border-radius: 999px;
+  display: inline-block;
+  transition: background 0.3s ease;
+}
+
+.mode-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.3s ease;
+}
+
+.mode-toggle-input:checked ~ .app-body .mode-thumb {
+  transform: translateX(22px);
+}
+
+/* swap which caption word shows depending on mode */
+.caption-cyber { display: none; }
+.mode-toggle-input:checked ~ .app-body .caption-soft { display: none; }
+.mode-toggle-input:checked ~ .app-body .caption-cyber { display: inline; }
+
+/* swap the tagline copy depending on mode too */
+.tagline-cyber { display: none; }
+.mode-toggle-input:checked ~ .app-body .tagline-soft { display: none; }
+.mode-toggle-input:checked ~ .app-body .tagline-cyber { display: block; }
+
+
+/* ==========================================================================
+   3. LAYOUT / HERO
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px 20px 20px;
+  text-align: center;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin: 0 0 6px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 7vw, 3rem);
+}
+
+.spark {
+  display: inline-block;
+  animation: spin 5s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.tagline {
+  font-weight: 600;
+  margin: 10px 0 0;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 20px 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.card {
+  background: var(--card);
+  border: var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  padding: 26px 22px;
+  /* frosted-glass look reads "futuristic" in cyber mode, still cute in soft mode */
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px); /* Safari needs the prefix */
+  transition: background 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.card h2 {
+  font-size: 1.3rem;
+  margin-bottom: 14px;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  opacity: 0.55;
+  margin-left: 6px;
+}
+
+.hint {
+  font-size: 0.85rem;
+  opacity: 0.65;
+  margin: -6px 0 16px;
+}
+
+
+/* ==========================================================================
+   4. VIBE CHIPS — hidden checkboxes, label does all the visual work
+   ========================================================================== */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 2px solid var(--card-border);
+  background: transparent;
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.chip:hover {
+  transform: translateY(-2px);
+}
+
+.chip-input:checked + .chip {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+
+/* ==========================================================================
+   5. MOOD BOARD — tap-to-flip cards (checkbox hack, not :hover, so it
+   works reliably on touch screens too, not just desktop mouse users)
+   ========================================================================== */
+
+.moodboard {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.flip-card {
+  display: block;
+  height: 130px;
+  perspective: 800px;
+  cursor: pointer;
+}
+
+.flip-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-style: preserve-3d;
+}
+
+.flip-input:checked ~ .flip-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-front,
+.flip-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  border-radius: var(--radius-md);
+  padding: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden; /* Safari needs this or the back stays visible */
+  background: linear-gradient(160deg, var(--secondary), var(--primary));
+  color: white;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, var(--accent), var(--primary));
+}
+
+
+/* ==========================================================================
+   6. TODO TABS + CHECKLIST
+   Classic CSS-only tabs: a row of radio inputs (same "name" = only one can
+   be checked), then panels later in the DOM shown via ~ combined with :checked.
+   ========================================================================== */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tab-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--card-border);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tab-input:checked + .tab-label {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.tab-panel {
+  display: none;
+  flex: 1 1 100%; /* forces panels onto their own line below the tab row */
+  padding-top: 16px;
+}
+
+#tab-morning:checked ~ .panel-morning,
+#tab-afternoon:checked ~ .panel-afternoon,
+#tab-evening:checked ~ .panel-evening,
+#tab-night:checked ~ .panel-night {
+  display: block;
+}
+
+/* BONUS (modern CSS): if every task in a tab is checked, its tab label
+   quietly earns a sparkle. This uses :has(), which is newer — if a browser
+   doesn't support it yet, this line is just skipped and nothing breaks. */
+.tabs:has(#m1:checked):has(#m2:checked) label[for="tab-morning"]::after,
+.tabs:has(#a1:checked):has(#a2:checked) label[for="tab-afternoon"]::after,
+.tabs:has(#e1:checked):has(#e2:checked) label[for="tab-evening"]::after,
+.tabs:has(#n1:checked):has(#n2:checked) label[for="tab-night"]::after {
+  content: " ✨";
+}
+
+.todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.todo-list li {
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+
+.todo-list label {
+  cursor: pointer;
+  display: block;
+}
+
+.todo-list label::before {
+  content: "○  ";
+}
+
+.todo-input:checked + label::before {
+  content: "✓  ";
+}
+
+.todo-input:checked + label {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+
+/* ==========================================================================
+   7. JOURNAL + MOOD EMOJI PICKER
+   ========================================================================== */
+
+.mood-picker {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.mood-emoji {
+  font-size: 1.6rem;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: transparent;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.mood-input:checked + .mood-emoji {
+  background: var(--secondary);
+  transform: scale(1.15);
+}
+
+.journal-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--text);
+  background: repeating-linear-gradient(
+    var(--card),
+    var(--card) 31px,
+    rgba(0, 0, 0, 0.08) 32px
+  );
+  border: var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  line-height: 32px;
+  resize: vertical;
+}
+
+textarea:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+
+/* ==========================================================================
+   8. SEAL BUTTON + :target POPUP
+   The overlay only shows when the page URL ends in #result — clicking the
+   seal button (an <a href="#result">) is what makes that happen, and the
+   close link (<a href="#top">) changes the hash away again. Zero JS.
+   ========================================================================== */
+
+.seal-wrap {
+  text-align: center;
+  padding: 10px 0 6px;
+}
+
+.seal-btn {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  color: white;
+  background: var(--text);
+  text-decoration: none;
+  padding: 14px 30px;
+  border-radius: 999px;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.seal-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: var(--primary);
+}
+
+.result-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(13, 11, 26, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 100;
+}
+
+#result:target {
+  display: flex;
+}
+
+.polaroid {
+  position: relative;
+  background: white;
+  color: var(--text);
+  width: min(300px, 85vw);
+  padding: 18px 18px 26px;
+  border-radius: 6px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+  transform: rotate(-2deg);
+  text-align: center;
+}
+
+.polaroid-photo {
+  height: 170px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+  background: linear-gradient(160deg, var(--secondary), var(--primary));
+}
+
+.polaroid-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin: 14px 0 2px;
+}
+
+.polaroid-sub {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  opacity: 0.7;
+  margin: 0 0 14px;
+}
+
+.close-btn {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.06);
+  text-decoration: none;
+  padding: 8px 18px;
+  border-radius: 999px;
+}
+
+.tape {
+  position: absolute;
+  width: 46px;
+  height: 16px;
+  background: rgba(184, 166, 255, 0.55);
+  top: -8px;
+}
+
+.tape-left { left: 12px; transform: rotate(-8deg); }
+.tape-right { right: 12px; transform: rotate(8deg); }
+
+
+/* ==========================================================================
+   9. ACCORDION + FOOTER
+   ========================================================================== */
+
+.secret-note {
+  font-size: 0.85rem;
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+}
+
+.secret-note summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.secret-note p {
+  margin: 10px 0 0;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.secret-note code {
+  font-family: var(--font-mono);
+  background: rgba(0, 0, 0, 0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.5;
+  padding: 10px 20px 40px;
+}
+
+
+/* ==========================================================================
+   10. RESPONSIVE
+   Tested down to a 320px-wide screen (the smallest common phone width).
+   ========================================================================== */
+
+@media (max-width: 480px) {
+  .moodboard {
+    grid-template-columns: 1fr 1fr;
+  }
+  .card {
+    padding: 20px 16px;
+  }
+}

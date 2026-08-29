@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- This meta tag is what makes the page behave on phones instead of
+       loading "zoomed out" like a desktop site. Cross-platform essential #1. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>my perfect day ✧</title>
+
+  <!-- Fredoka = bubbly girly headings · Orbitron = the "cyber mode" heading font
+       Quicksand = soft body text · Space Mono = little terminal/diary labels -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Orbitron:wght@600;800&family=Quicksand:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!--
+    HOW THE "NO JAVASCRIPT" INTERACTIVITY WORKS (read this once, it repeats everywhere):
+    A checkbox or radio input is hidden right before the thing it controls.
+    CSS then uses the `:checked` state + the `~` or `+` sibling selector to
+    show/hide/restyle whatever comes after it. Clicking a <label for="..."> is
+    what actually toggles the hidden input — that's just native HTML, no JS needed.
+  -->
+
+  <div class="app" id="top">
+
+    <!-- MODE TOGGLE: this single checkbox re-themes the ENTIRE page.
+         Because it sits before .app-body, everything in .app-body can react to it. -->
+    <input type="checkbox" id="modeToggle" class="visually-hidden mode-toggle-input" />
+
+    <div class="app-body">
+
+      <header class="hero">
+        <label for="modeToggle" class="mode-switch">
+          <span class="mode-track"><span class="mode-thumb"></span></span>
+          <span class="mode-caption">
+            <span class="caption-soft">soft mode</span>
+            <span class="caption-cyber">cyber mode</span>
+          </span>
+        </label>
+
+        <p class="eyebrow">an html + css only experience</p>
+        <h1>my perfect day <span class="spark">✧</span></h1>
+        <p class="tagline tagline-soft">main character energy, all day long</p>
+        <p class="tagline tagline-cyber">SYSTEM: perfect_day.protocol → initiated_</p>
+      </header>
+
+      <main>
+
+        <!-- ============ VIBE CHIPS (checkboxes, multi-select) ============ -->
+        <section class="card">
+          <h2>pick ur vibe <span class="tag">(tap as many as u want)</span></h2>
+          <div class="chips">
+
+            <input type="checkbox" id="v1" class="visually-hidden chip-input" />
+            <label for="v1" class="chip">🌸 soft girl era</label>
+
+            <input type="checkbox" id="v2" class="visually-hidden chip-input" />
+            <label for="v2" class="chip">⚡ chaotic good</label>
+
+            <input type="checkbox" id="v3" class="visually-hidden chip-input" />
+            <label for="v3" class="chip">🎬 main character</label>
+
+            <input type="checkbox" id="v4" class="visually-hidden chip-input" />
+            <label for="v4" class="chip">💫 delulu but thriving</label>
+
+            <input type="checkbox" id="v5" class="visually-hidden chip-input" />
+            <label for="v5" class="chip">☕ cafe hopping</label>
+
+            <input type="checkbox" id="v6" class="visually-hidden chip-input" />
+            <label for="v6" class="chip">🦉 night owl</label>
+          </div>
+        </section>
+
+        <!-- ============ MOOD BOARD: tap-to-flip cards ============ -->
+        <section class="card">
+          <h2>lil mood board <span class="tag">(tap a card)</span></h2>
+          <div class="moodboard">
+
+            <label class="flip-card" for="flip1">
+              <input type="checkbox" id="flip1" class="visually-hidden flip-input" />
+              <span class="flip-inner">
+                <span class="flip-front">🌈<br />aesthetic</span>
+                <span class="flip-back">you set the vibe today</span>
+              </span>
+            </label>
+
+            <label class="flip-card" for="flip2">
+              <input type="checkbox" id="flip2" class="visually-hidden flip-input" />
+              <span class="flip-inner">
+                <span class="flip-front">🪩<br />main character</span>
+                <span class="flip-back">it's giving protagonist</span>
+              </span>
+            </label>
+
+            <label class="flip-card" for="flip3">
+              <input type="checkbox" id="flip3" class="visually-hidden flip-input" />
+              <span class="flip-inner">
+                <span class="flip-front">🛰️<br />future core</span>
+                <span class="flip-back">soft girl, cyber brain</span>
+              </span>
+            </label>
+
+            <label class="flip-card" for="flip4">
+              <input type="checkbox" id="flip4" class="visually-hidden flip-input" />
+              <span class="flip-inner">
+                <span class="flip-front">🍓<br />treat urself</span>
+                <span class="flip-back">you deserve the good stuff</span>
+              </span>
+            </label>
+
+          </div>
+        </section>
+
+        <!-- ============ TODO TIMELINE: CSS-only tabs + checklists ============ -->
+        <section class="card">
+          <h2>plan ur timeline</h2>
+          <p class="hint">tap a tab, check things off as you go</p>
+
+          <div class="tabs">
+            <input type="radio" name="tabgroup" id="tab-morning" class="visually-hidden tab-input" checked />
+            <label for="tab-morning" class="tab-label">morning</label>
+
+            <input type="radio" name="tabgroup" id="tab-afternoon" class="visually-hidden tab-input" />
+            <label for="tab-afternoon" class="tab-label">afternoon</label>
+
+            <input type="radio" name="tabgroup" id="tab-evening" class="visually-hidden tab-input" />
+            <label for="tab-evening" class="tab-label">evening</label>
+
+            <input type="radio" name="tabgroup" id="tab-night" class="visually-hidden tab-input" />
+            <label for="tab-night" class="tab-label">night</label>
+
+            <div class="tab-panel panel-morning">
+              <ul class="todo-list">
+                <li><input type="checkbox" id="m1" class="visually-hidden todo-input" /><label for="m1">☀️ wake up slow, no alarm rush</label></li>
+                <li><input type="checkbox" id="m2" class="visually-hidden todo-input" /><label for="m2">🥐 pastry + iced coffee</label></li>
+              </ul>
+            </div>
+
+            <div class="tab-panel panel-afternoon">
+              <ul class="todo-list">
+                <li><input type="checkbox" id="a1" class="visually-hidden todo-input" /><label for="a1">📚 read a chapter somewhere sunny</label></li>
+                <li><input type="checkbox" id="a2" class="visually-hidden todo-input" /><label for="a2">🛍️ lil treat shopping</label></li>
+              </ul>
+            </div>
+
+            <div class="tab-panel panel-evening">
+              <ul class="todo-list">
+                <li><input type="checkbox" id="e1" class="visually-hidden todo-input" /><label for="e1">📸 take cute pics, golden hour</label></li>
+                <li><input type="checkbox" id="e2" class="visually-hidden todo-input" /><label for="e2">🍜 comfort food dinner</label></li>
+              </ul>
+            </div>
+
+            <div class="tab-panel panel-night">
+              <ul class="todo-list">
+                <li><input type="checkbox" id="n1" class="visually-hidden todo-input" /><label for="n1">🛁 bubble bath, no phone</label></li>
+                <li><input type="checkbox" id="n2" class="visually-hidden todo-input" /><label for="n2">🎬 movie + blanket</label></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ JOURNAL ============ -->
+        <section class="card">
+          <h2>a lil gratitude sec</h2>
+
+          <p class="hint">how are you feeling right now?</p>
+          <div class="mood-picker">
+            <input type="radio" name="moodpicker" id="mood-happy" class="visually-hidden mood-input" checked />
+            <label for="mood-happy" class="mood-emoji">😊</label>
+
+            <input type="radio" name="moodpicker" id="mood-soft" class="visually-hidden mood-input" />
+            <label for="mood-soft" class="mood-emoji">🥹</label>
+
+            <input type="radio" name="moodpicker" id="mood-chaotic" class="visually-hidden mood-input" />
+            <label for="mood-chaotic" class="mood-emoji">🤪</label>
+
+            <input type="radio" name="moodpicker" id="mood-sleepy" class="visually-hidden mood-input" />
+            <label for="mood-sleepy" class="mood-emoji">😴</label>
+          </div>
+
+          <label for="journal" class="journal-label">what's making today feel like <em>the</em> day?</label>
+          <textarea id="journal" placeholder="today i..." rows="5"></textarea>
+        </section>
+
+        <!-- ============ SEAL BUTTON → CSS-only popup via :target ============ -->
+        <section class="seal-wrap">
+          <a href="#result" class="seal-btn">seal my perfect day ✨</a>
+        </section>
+
+        <!-- A fun little accordion — native <details>, zero JS or CSS hacks needed -->
+        <details class="secret-note">
+          <summary>psst — how was this built with no JavaScript? 👀</summary>
+          <p>
+            Every "app-like" bit on this page is a hidden checkbox or radio button
+            plus a label. Clicking a label toggles its input, and CSS reacts to
+            that with <code>:checked</code>, <code>:target</code>, and <code>:has()</code>.
+            No <code>&lt;script&gt;</code> tag anywhere in this file.
+          </p>
+        </details>
+
+      </main>
+
+      <!-- CSS-only modal: only visible when the URL hash is #result -->
+      <div id="result" class="result-overlay">
+        <div class="polaroid">
+          <span class="tape tape-left"></span>
+          <span class="tape tape-right"></span>
+          <div class="polaroid-photo">🌙✨</div>
+          <p class="polaroid-title">day: sealed.</p>
+          <p class="polaroid-sub">go live it, bestie.</p>
+          <a href="#top" class="close-btn">close</a>
+        </div>
+      </div>
+
+      <footer>
+        <p>built with html + css only — no javascript, just vibes</p>
+      </footer>
+
+    </div>
+  </div>
+
+</body>
+</html>
